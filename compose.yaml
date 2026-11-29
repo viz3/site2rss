@@ -1,0 +1,12 @@
+services:
+  site2rss:
+    build: .
+    restart: unless-stopped
+    command: ["-serve", "-addr", "0.0.0.0:49567"]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - site2rss
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
