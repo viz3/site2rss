@@ -3,8 +3,10 @@ package main
 import (
 	"errors"
 	"fmt"
+	"html"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -72,4 +74,22 @@ func requireEntries(entries []entry) ([]entry, error) {
 
 func matchesHost(u *url.URL, host string) bool {
 	return strings.EqualFold(strings.TrimPrefix(u.Hostname(), "www."), host)
+}
+
+var contentURLRE = regexp.MustCompile(`(?is)\b(src|href)\s*=\s*(["'])([^"']+)["']`)
+
+// absolutizeContentURLs makes media and links in embedded article HTML usable by
+// RSS readers, whose document URL is different from the original article URL.
+func absolutizeContentURLs(content string, base *url.URL) string {
+	return contentURLRE.ReplaceAllStringFunc(content, func(match string) string {
+		parts := contentURLRE.FindStringSubmatch(match)
+		if len(parts) != 4 {
+			return match
+		}
+		resolved, err := resolve(base, html.UnescapeString(parts[3]))
+		if err != nil {
+			return match
+		}
+		return parts[1] + "=" + parts[2] + html.EscapeString(resolved) + parts[2]
+	})
 }

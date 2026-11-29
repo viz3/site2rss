@@ -21,12 +21,12 @@ func (tacuslayParser) Matches(source *url.URL) bool {
 	return matchesHost(source, "tacuslay.com")
 }
 
-func (tacuslayParser) ParseContent(body []byte, _ *url.URL) (string, error) {
+func (tacuslayParser) ParseContent(body []byte, base *url.URL) (string, error) {
 	m := tacuslayContentRE.FindSubmatch(body)
 	if len(m) < 2 {
 		return "", errors.New("article content not found")
 	}
-	return string(m[1]), nil
+	return absolutizeContentURLs(string(m[1]), base), nil
 }
 
 func (tacuslayParser) Parse(body []byte, base *url.URL) ([]entry, error) {

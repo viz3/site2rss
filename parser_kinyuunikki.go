@@ -27,12 +27,12 @@ func (kinyuunikkiParser) Matches(source *url.URL) bool {
 	return matchesHost(source, "kinyuunikki.com")
 }
 
-func (kinyuunikkiParser) ParseContent(body []byte, _ *url.URL) (string, error) {
+func (kinyuunikkiParser) ParseContent(body []byte, base *url.URL) (string, error) {
 	m := kinyuunikkiContentRE.FindSubmatch(body)
 	if len(m) < 2 {
 		return "", errors.New("article content not found")
 	}
-	return string(m[1]), nil
+	return absolutizeContentURLs(string(m[1]), base), nil
 }
 
 func (kinyuunikkiParser) Parse(body []byte, base *url.URL) ([]entry, error) {

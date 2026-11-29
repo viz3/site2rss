@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,19 @@ func TestServerRejectsUnknownRoute(t *testing.T) {
 	newServer(1, time.Second, false).ServeHTTP(response, request)
 	if response.Code != http.StatusNotFound {
 		t.Fatalf("got status %d", response.Code)
+	}
+}
+
+func TestAbsolutizeContentURLs(t *testing.T) {
+	base, err := url.Parse("https://tacuslay.com/COOKING/FISHES/HERRING/HERRING.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	content := absolutizeContentURLs(`<img src="PHOTOA.JPG"><a href="../next.html">next</a>`, base)
+	for _, want := range []string{`src="https://tacuslay.com/COOKING/FISHES/HERRING/PHOTOA.JPG"`, `href="https://tacuslay.com/COOKING/FISHES/next.html"`} {
+		if !strings.Contains(content, want) {
+			t.Errorf("content does not contain %q: %s", want, content)
+		}
 	}
 }
 
