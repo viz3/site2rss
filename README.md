@@ -4,7 +4,7 @@ site2rss is a Go CLI that fetches article listings from HTML pages and generates
 
 ## Usage
 
-Requires Go 1.22 or later. No external libraries are used.
+Requires Go 1.27.4 or later. No external libraries are used.
 
 ```sh
 go run . -output tacuslay.xml
